@@ -1,0 +1,51 @@
+<div class="mx-auto max-w-5xl p-4">
+  <a routerLink="/" queryParamsHandling="preserve" class="text-indigo-700 hover:underline text-sm"
+    >← Back to trips</a
+  >
+
+  @if (error(); as err) {
+  <p class="text-red-600 mt-4">{{ err }}</p>
+  } @else if (loading()) {
+  <article class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-6 animate-pulse">
+    <div class="w-full h-[750px] bg-gray-200 rounded"></div>
+    <div class="space-y-3">
+      <div class="h-7 w-2/3 bg-gray-200 rounded"></div>
+      <div class="flex items-center gap-3">
+        <div class="h-4 w-20 bg-gray-200 rounded"></div>
+        <div class="h-4 w-24 bg-gray-200 rounded"></div>
+        <div class="h-4 w-28 bg-gray-200 rounded"></div>
+      </div>
+      <div class="h-4 w-1/2 bg-gray-200 rounded"></div>
+      <div class="space-y-2">
+        <div class="h-3 w-full bg-gray-200 rounded"></div>
+        <div class="h-3 w-5/6 bg-gray-200 rounded"></div>
+        <div class="h-3 w-2/3 bg-gray-200 rounded"></div>
+      </div>
+    </div>
+  </article>
+  } @else if (trip(); as t) {
+  <article class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-6">
+    <img
+      [ngSrc]="t.imageUrl"
+      width="1000"
+      height="750"
+      class="w-full h-auto rounded"
+      alt="{{ t.title }}"
+    />
+    <div class="space-y-3">
+      <div class="flex items-center gap-2">
+        <h1 class="text-2xl font-semibold">{{ t.title }}</h1>
+        <app-score-badge [rating]="t.rating" [nrOfRatings]="t.nrOfRatings" [co2]="t.co2" />
+      </div>
+      <div class="text-gray-600">
+        <span class="mr-3">{{ t.price | currency }}</span>
+        <span class="mr-3">Rating: {{ t.rating }} ({{ t.nrOfRatings }})</span>
+        <span class="mr-3">{{ t.verticalType }}</span>
+        <span>Created: {{ t.creationDate | date : 'mediumDate' }}</span>
+      </div>
+      <div class="text-sm text-gray-700"><strong>Tags:</strong> {{ t.tags.join(', ') }}</div>
+      <p class="leading-relaxed">{{ t.description }}</p>
+    </div>
+  </article>
+  }
+</div>

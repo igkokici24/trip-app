@@ -1,0 +1,91 @@
+<div class="mx-auto max-w-7xl p-4 space-y-6">
+  <header class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <h1 class="text-2xl font-semibold">Trips</h1>
+    <div class="flex items-center gap-2">
+      <label class="text-sm text-gray-600">Sort by</label>
+      <select
+        class="rounded border px-2 py-1 text-sm"
+        [value]="sortBy()"
+        (change)="changeSort($any($event.target).value)"
+      >
+        <option value="creationDate">Creation date</option>
+        <option value="title">Name</option>
+        <option value="price">Price</option>
+        <option value="rating">Rating</option>
+        <option value="verticalType">Vertical type</option>
+      </select>
+      <button class="rounded border px-2 py-1 text-sm" (click)="toggleOrder()">
+        {{ sortOrder() === 'ASC' ? 'Asc' : 'Desc' }}
+      </button>
+      <app-button
+        [label]="'Show trip of the day'"
+        [loading]="tripOfDayLoading()"
+        [keepLabelOnLoading]="true"
+        (clicked)="showTripOfTheDay()"
+        [disabled]="!!tripOfTheDay()"
+      />
+    </div>
+  </header>
+
+  @if (tripOfTheDay(); as t) {
+  <section
+    class="rounded-lg border p-4 flex flex-col sm:flex-row items-start sm:items-center gap-4 bg-indigo-50"
+  >
+    <img
+      [ngSrc]="t.thumbnailUrl"
+      width="96"
+      height="96"
+      class="w-full h-auto sm:w-24 sm:h-24 rounded object-cover"
+      alt="Trip of the day"
+    />
+    <div class="flex-1">
+      <div class="flex items-center gap-2">
+        <h2 class="text-lg font-medium">Trip of the day: {{ t.title }}</h2>
+        <app-score-badge [rating]="t.rating" [nrOfRatings]="t.nrOfRatings" [co2]="t.co2" />
+      </div>
+      <div class="text-gray-600 text-sm">
+        <span class="mr-3">{{ t.price | currency }}</span>
+        <span class="mr-3">Rating: {{ t.rating }}</span>
+        <span class="mr-3">{{ t.verticalType }}</span>
+        <span>Created: {{ t.creationDate | date : 'mediumDate' }}</span>
+      </div>
+    </div>
+    <a
+      [routerLink]="['/trip', t.id]"
+      queryParamsHandling="preserve"
+      class="text-indigo-700 hover:underline text-sm"
+      >View details</a
+    >
+  </section>
+  } @if (error(); as err) {
+  <p class="text-red-600">{{ err }}</p>
+  }
+
+  <section>
+    @if (loading()) {
+    <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      @for (_ of [0,1,2,3,4,5,6,7,8,9]; track _) {
+      <app-skeleton-card />
+      }
+    </ul>
+    } @else {
+    <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      @for (trip of sortedTrips(); track trip.id) {
+      <app-trip-card [trip]="trip" />
+      }
+    </ul>
+
+    <div class="mt-6 flex items-center justify-center gap-2">
+      <button
+        class="rounded border px-3 py-1 text-sm disabled:opacity-50"
+        [disabled]="page() === 1"
+        (click)="goToPage(-1)"
+      >
+        Previous
+      </button>
+      <span class="text-sm text-gray-600">Page {{ page() }}</span>
+      <button class="rounded border px-3 py-1 text-sm" (click)="goToPage(1)">Next</button>
+    </div>
+    }
+  </section>
+</div>
